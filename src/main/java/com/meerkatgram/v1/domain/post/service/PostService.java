@@ -22,14 +22,17 @@ public class PostService {
         int offset = page * limit;
 
         // 다음 페이지 여부 확인을 위해 `limit + 1`해서 조회
+        // 조회 결과의 갯수가 limit 보다 클 경우, 다음 페이지 정보가 있다.
         List<Post> pagination = postMapper.pagination(offset, limit + 1);
         boolean hasNext = pagination.size() > limit;
 
-        PostPaginationResponseDTO postPaginationResponseDTO =
-            new PostPaginationResponseDTO(pagination, page, hasNext);
-        // int nextOffset = (page + 1) * limit;
-        // List<Post> nextPagination = postMapper.pagination(nextOffset, limit);
-
-        return postPaginationResponseDTO;
+        // List.sublist(fromIdx, toIndex): 해당 리스트의 fromIdx부터 toIndex 앞까지 잘라서 반환하는 메소드
+        // > 만약 없는 인덱스를 전달해주면, 예외가 발생한다.
+        // > 그래서 마지막 페이지 일 경우에는 subList()를 하지 않고, DB 조회 결과를 그대로 사용
+        return PostPaginationResponseDTO.from(
+            hasNext ? pagination.subList(0, limit) : pagination,
+            page,
+            hasNext
+        );
     }
 }
