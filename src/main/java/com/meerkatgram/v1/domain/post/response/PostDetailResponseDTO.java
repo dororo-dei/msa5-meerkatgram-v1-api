@@ -11,7 +11,7 @@ public record PostDetailResponseDTO(
     AuthorResponseDTO author,
     LocalDateTime createdAt,
     LocalDateTime updatedAt,
-    long LikeCount,
+    long likeCount,
     boolean liked
 ) {
     //TODO : 게시글 상세 기능의 코멘트 기능이 추가되면, 아래의 form()에도 코멘트 추가할것.
