@@ -36,10 +36,20 @@ mybatis:
   configuration:
     map-underscore-to-camel-case: true
 
-#Log
+# Log
 logging:
   file:
     name: logs/error.log
   level:
     root: info
     com.meerkatgram.v1: debug
+
+# JWT
+jwt:
+  issuer: meerkat@meerkat.kr
+  type: JWT
+  access-token-expiry: 1800000      # 단위: 밀리초
+  refresh-token-expiry: 6048000000  # 단위: 밀리초
+  header-key: Authorization
+  scheme: Bearer
+  secret: ${JWT_SECRET}
