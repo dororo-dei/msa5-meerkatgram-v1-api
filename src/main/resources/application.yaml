@@ -53,3 +53,8 @@ jwt:
   header-key: Authorization
   scheme: Bearer
   secret: ${JWT_SECRET}
+
+# CORS
+cors:
+  allowed-origins:
+    - http://localhost:5173 # list화(배열형식) 으로 넣고싶을 때 -를 넣어주면 된다
