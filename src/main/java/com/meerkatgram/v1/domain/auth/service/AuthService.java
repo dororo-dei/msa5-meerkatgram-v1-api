@@ -1,0 +1,53 @@
+package com.meerkatgram.v1.domain.auth.service;
+
+import com.meerkatgram.v1.domain.auth.request.LoginRequestDTO;
+import com.meerkatgram.v1.domain.auth.response.AuthResponseDTO;
+import com.meerkatgram.v1.domain.user.entity.User;
+import com.meerkatgram.v1.domain.user.mapper.UserMapper;
+import com.meerkatgram.v1.global.error.constant.CustomErrorCode;
+import com.meerkatgram.v1.global.error.custom.BusinessException;
+import com.meerkatgram.v1.global.security.jwt.JwtProvider;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+public class AuthService {
+    private final UserMapper userMapper;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtProvider jwtProvider;
+
+    @Transactional(rollbackFor = Exception.class)
+    public AuthResponseDTO login(LoginRequestDTO loginRequestDTO) {
+        // 이메일로 유저 정보를 획득 & 가입 여부 체크
+        // 🤍 입력한 이메일로 회원을 찾고, 가입된 회원이 없으면 로그인 실패 예외 발생
+        // orElseThrow()는 “값이 있으면 꺼내고, 없으면 예외를 발생시켜”
+        User user = userMapper.findByEmail(loginRequestDTO.email())
+            .orElseThrow(() -> new BusinessException(CustomErrorCode.LOGIN_FAILED_ERROR, "아이디와 비밀번호를 확인해주세요"));
+        // 탈퇴 여부 확인
+        // 🤍 조회된 회원이 탈퇴한 계정이면 예외 발생
+        if (user.getIsWithdraw()){
+            throw new BusinessException(CustomErrorCode.ALREADY_LOGGED_IN_ERROR, "탈퇴한 회원입니다.");
+        }
+        // 비밀번호 체크
+        // 🤍 입력한 비밀번호가 DB에 저장된 비밀번호와 다르면 로그인 실패 예외를 발생시켜
+        if(!passwordEncoder.matches(loginRequestDTO.password(), user.getPassword())) {
+            // 다를 때를 표현하려면 throw 그리고 부정인 !
+            throw new BusinessException(CustomErrorCode.LOGIN_FAILED_ERROR, "아이디와 비밀번호를 확인해주세요.");
+        }
+
+        // 토큰 생성
+        // 🤍 회원의 ID와 권한을 사용하여 Access Token 생성
+        String accessToken = jwtProvider.generateAccessToKen(user.getId(), user.getRole());
+        // 🤍 회원의 ID와 권한을 사용하여 Refresh Token 생성
+        String refreshToken = jwtProvider.generateRefreshToken(user.getId(), user.getRole());
+
+        // 리프레시 토큰 DB 저장
+        userMapper.updateRefreshToken(user.getId(), refreshToken);
+
+        // 컨트롤러에 유저 정보와 토큰 변환 <-설계서 참고
+        return AuthResponseDTO.from(user, accessToken, refreshToken);
+    }
+}
