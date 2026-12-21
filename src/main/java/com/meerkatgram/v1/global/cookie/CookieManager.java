@@ -53,6 +53,19 @@ public class CookieManager {
     }
 
     /**
+     * 리프레시 토큰 쿠키 제거 (주의: 쿠키를 생성할 때와 같은 쿠키명과 경로를 사용해야 제거가 된다)
+     * - 제거의 원리는 기존의 쿠키를 새로운 쿠키 정보로 덮어쓰기하는 것이다.
+     * @param response 레스폰스객체
+     */
+    public  void removeRefreshToken(HttpServletResponse response) {
+        // 리프레시를 하는데 쿠키를 추가하는 이유 .addCookie
+        // 쿠키는 최종적으로 유저의 브라우저에 저장
+        // 백엔드에서는 유저의 브라우저를 조작 X
+        // 쿠키의 유효시간을 0초로 해서 다시 세팅 -> 기존 쿠키를 덮어쓰게 하여 파기
+        this.addCookie(response, cookieProperties.refreshTokenName(), null, 0, "/api/auth/reissue-token");
+    }
+
+    /**
      * 쿠키를 설정하고 Response에 추가
      * @param response
      * @param name 쿠키명

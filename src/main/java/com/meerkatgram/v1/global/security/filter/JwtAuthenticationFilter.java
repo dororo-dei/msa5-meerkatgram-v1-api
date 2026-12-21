@@ -93,7 +93,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return Optional.empty();
         }
 
-        return Optional.of(bearerToken.substring(jwtProperties.scheme().length()));
+        return Optional.of(bearerToken.substring(jwtProperties.scheme().length()).trim());
     }
 
     /**
